@@ -1,3 +1,11 @@
+/*
+Step 2: Create the star schema.
+- job_postings_fact: one row per job posting (fact table)
+- company_dim, skills_dim: dimension tables
+- skills_job_dim: bridge table linking postings to the skills they ask for
+Run this while connected to the data_analyst_jobs database.
+*/
+
 -- Create company_dim table with primary key
 CREATE TABLE public.company_dim
 (
