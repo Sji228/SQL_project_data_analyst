@@ -1,4 +1,12 @@
+# Raw data (large, download separately)
+/csv_files
+
+# Local editor / scratch files
 /.vscode
 /2_dates.sql
-/csv_files
 /sql_project
+*.session.sql
+
+# Python / OS
+__pycache__/
+.DS_Store

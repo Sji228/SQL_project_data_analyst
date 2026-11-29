@@ -1,1 +1,1 @@
-CREATE DATABASE sql_course;
+CREATE DATABASE data_analyst_jobs;
