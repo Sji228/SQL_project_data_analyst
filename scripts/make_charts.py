@@ -63,42 +63,52 @@ hbar(cnt, "skills", "job_id",
 # 3 - most demanded skills in Poland
 q3 = pd.read_csv(RES / "3_top_demanded_skills_poland.csv")
 TOTAL_PL = 3179  # Data Analyst postings with job_country = 'Poland'
-hbar(q3, "skills", "demand_count",
+count_by_pct = dict(zip(q3["demand_pct"], q3["demand_count"]))
+hbar(q3, "skills", "demand_pct",
      "Most in-demand skills for Data Analysts in Poland",
-     f"Polish Data Analyst postings mentioning each skill (out of {TOTAL_PL:,})",
+     f"Share of Polish Data Analyst postings mentioning each skill (out of {TOTAL_PL:,})",
      "3_top_demanded_skills_poland.png",
-     lambda v: f"{v:,.0f}  ({v / TOTAL_PL:.0%})", "Postings",
-     highlight={"sql", "excel", "python"})
+     lambda v: f"{v:.0f}%  ({count_by_pct[v]:,})", "Share of postings",
+     highlight={"sql", "excel", "python"}, fmt_axis=lambda v: f"{v:.0f}%")
 
 # 4 - highest paying skills
 q4 = pd.read_csv(RES / "4_top_paying_skills.csv").head(15)
+premium = dict(zip(q4["avg_salary"], q4["pay_premium_pct"]))
 hbar(q4, "skills", "avg_salary",
      "Highest-paying skills for Data Analysts",
-     "Average yearly salary of postings with the skill (global, skills in 10+ salaried postings)",
-     "4_top_paying_skills.png", money, "Average yearly salary (USD)", height=6.2, fmt_axis=money)
+     "Avg yearly salary of postings with the skill vs. the average Data Analyst salary\n"
+     "Global data, ~80% US postings: read it as a ranking, not as Polish pay",
+     "4_top_paying_skills.png", lambda v: f"{money(v)}  (+{premium[v]:.0f}%)",
+     "Average yearly salary (USD)", height=6.4, fmt_axis=money)
 
-# 5 - optimal skills: demand in Poland vs. salary
-q5 = pd.read_csv(RES / "5_optimal_skills.csv").drop_duplicates("skills")
+# 5 - optimal skills: demand in Poland vs. relative pay
+q5 = pd.read_csv(RES / "5_optimal_skills.csv")
+q4_all = pd.read_csv(RES / "4_top_paying_skills.csv")
+# overall average Data Analyst salary, recovered from each skill's avg salary and its premium
+AVG_ALL = (q4_all["avg_salary"] / (1 + q4_all["pay_premium_pct"] / 100)).median()
 fig, ax = plt.subplots(figsize=(9, 6.2))
 ax.grid(axis="both")
-ax.scatter(q5["demand_count"], q5["avg_salary"], s=60, color=BLUE,
-           edgecolor=SURFACE, linewidth=2, zorder=3)
-label = set(q5["skills"])
-offsets = {"r": (6, -12), "power bi": (6, -12), "gcp": (6, -12), "git": (-24, 4),
-           "snowflake": (6, -12), "looker": (6, -10), "oracle": (-40, -3), "jira": (6, 2),
-           "bigquery": (6, 2), "flow": (6, 2), "go": (-18, -3)}
-for _, r in q5[q5["skills"].isin(label)].iterrows():
-    ax.annotate(r["skills"], (r["demand_count"], r["avg_salary"]),
-                xytext=offsets.get(r["skills"], (6, 4)), textcoords="offset points",
-                fontsize=9.5, color=INK)
-ax.set_xscale("log")
-ax.xaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+ax.axhline(AVG_ALL, color=INK_2, linewidth=1, linestyle=(0, (4, 3)), zorder=2)
+ax.text(54, AVG_ALL, f"avg Data Analyst salary {money(AVG_ALL)} ", ha="right", va="bottom",
+        fontsize=9, color=INK_2)
+core = {"sql", "excel", "python", "tableau", "power bi"}
+ax.scatter(q5["demand_pct"], q5["avg_salary"], s=70, zorder=3, edgecolor=SURFACE, linewidth=2,
+           color=[BLUE if s in core else BLUE_LIGHT for s in q5["skills"]])
+offsets = {"aws": (7, -4), "azure": (7, -4), "gcp": (7, -4), "r": (7, -4), "vba": (7, -13),
+           "sap": (7, 2), "power bi": (7, -12), "powerpoint": (7, -4), "tableau": (7, 2),
+           "python": (7, 2), "sql": (-8, 8), "excel": (7, -4)}
+for _, r in q5.iterrows():
+    ax.annotate(r["skills"], (r["demand_pct"], r["avg_salary"]),
+                xytext=offsets.get(r["skills"], (7, 3)), textcoords="offset points",
+                fontsize=10, color=INK, ha="right" if r["skills"] == "sql" else "left")
+ax.set_xlim(0, 55)
+ax.xaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: f"{v:.0f}%"))
 ax.yaxis.set_major_formatter(mtick.FuncFormatter(lambda v, _: money(v)))
-ax.set_xlabel("Demand: Polish Data Analyst postings mentioning the skill (log scale)")
-ax.set_ylabel("Average yearly salary (global, USD)")
+ax.set_xlabel("Demand: share of Polish Data Analyst postings asking for the skill")
+ax.set_ylabel("Average yearly salary (global, mostly US)")
 ax.spines["left"].set_visible(True)
 titles(fig, "Optimal skills: in demand in Poland vs. how well they pay",
-       "Top 25 skills by Polish demand. Right = more jobs, higher = better pay")
+       "Skills in 5%+ of Polish postings. Right = more jobs here, higher = better relative pay")
 fig.tight_layout(rect=(0, 0, 1, 0.88))
 fig.savefig(OUT / "5_optimal_skills.png", dpi=160)
 plt.close(fig)

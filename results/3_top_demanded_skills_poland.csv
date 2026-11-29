@@ -1,11 +1,11 @@
-skills,demand_count
-sql,1581
-excel,1186
-python,950
-tableau,692
-power bi,644
-sap,350
-r,313
-azure,289
-sas,234
-vba,222
+skills,demand_count,demand_pct
+sql,1581,49.7
+excel,1186,37.3
+python,950,29.9
+tableau,692,21.8
+power bi,644,20.3
+sap,350,11.0
+r,313,9.8
+azure,289,9.1
+sas,234,7.4
+vba,222,7.0
