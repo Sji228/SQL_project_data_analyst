@@ -1,0 +1,2 @@
+# Show the SQL files as PostgreSQL in the GitHub language bar
+*.sql linguist-language=PLpgSQL linguist-detectable=true
