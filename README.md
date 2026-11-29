@@ -6,7 +6,7 @@ An SQL analysis of **~787,000 tech job postings from 2023** (about 197,000 of th
 
 All of the analysis is written in **PostgreSQL**. The charts are built from the query results with a short Python script.
 
-*The dataset comes from Luke Barousse's [SQL for Data Analytics](https://www.lukebarousse.com/sql) course. I re-focused the analysis on the Polish market and added the salary data checks in [query 6](Project_SQL/6_salary_data_checks.sql).*
+*The dataset comes from Luke Barousse's [SQL for Data Analytics](https://www.lukebarousse.com/sql) course. I re-focused the analysis on the Polish market.*
 
 ---
 
